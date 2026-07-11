@@ -1,0 +1,112 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Teacher Meeting Scheduler & Attendance Management API",
+    "description": "API documentation for managing classes, Google calendar sync, candidate check-ins, availability limits, and reports export.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api",
+      "description": "Local Development server"
+    }
+  ],
+  "paths": {
+    "/auth/mock-login": {
+      "post": {
+        "summary": "Mock Login for Developer Mode",
+        "description": "Allows fast local testing by bypassing Google OAuth to retrieve a valid JWT token.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string" },
+                  "name": { "type": "string" },
+                  "role": { "type": "string", "enum": ["Teacher", "Candidate"] }
+                },
+                "required": ["email", "name", "role"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Successfully signed in, sets cookie token." }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Fetch authenticated user details",
+        "responses": {
+          "200": { "description": "Returns current user schema." }
+        }
+      }
+    },
+    "/meetings": {
+      "get": {
+        "summary": "Fetch meetings for authenticated user",
+        "responses": {
+          "200": { "description": "List of meeting documents." }
+        }
+      },
+      "post": {
+        "summary": "Schedule a new meeting",
+        "description": "Creates meeting, checks teacher conflicts, generates Meet link, and registers candidates.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "description": { "type": "string" },
+                  "type": { "type": "string" },
+                  "startTime": { "type": "string", "format": "date-time" },
+                  "endTime": { "type": "string", "format": "date-time" },
+                  "participantEmails": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Meeting created." },
+          "409": { "description": "Scheduling conflict detected." }
+        }
+      }
+    },
+    "/attendance/check-in": {
+      "post": {
+        "summary": "Record candidate check-in on joining Meet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "meetingId": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Check-in time and status recorded." }
+        }
+      }
+    },
+    "/reports/analytics": {
+      "get": {
+        "summary": "Retrieve metrics for Teacher Dashboard",
+        "responses": {
+          "200": { "description": "JSON of total, completed, attendance rate, avg duration." }
+        }
+      }
+    }
+  }
+}
